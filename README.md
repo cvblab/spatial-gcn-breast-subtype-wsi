@@ -6,7 +6,7 @@ Official code repository for:
 >
 > Claudio Fernandez-Martin, Umay Kiraz, Emiel A.M. Janssen, Valery Naranjo, Julio Silva-Rodriguez\*, Sandra Morales\*
 >
-> *Computers in Methods and Programs in Biomedicine* (2025)
+> Under review at *Computer Methods and Programs in Biomedicine*
 
 ## Overview
 
@@ -20,7 +20,7 @@ This repository provides the code for systematically comparing context-aware (gr
 ## Repository Structure
 
 ```
-molecular-subtype-prediction/
+spatial-gcn-breast-subtype-wsi/
   models/                  # Model class definitions
     mil_models.py          # PatchGCN (CA) with GENConv + gated attention
     conch_models.py        # CONCH baseline and attention models
@@ -42,7 +42,7 @@ molecular-subtype-prediction/
 ```bash
 # Clone the repository
 git clone https://github.com/cvblab/spatial-gcn-breast-subtype-wsi.git
-cd molecular-subtype-prediction
+cd spatial-gcn-breast-subtype-wsi
 
 # Create virtual environment
 python -m venv venv
@@ -129,7 +129,7 @@ python scripts/visualization/generate_tissue_overlays.py \
 ## Example Outputs
 
 ### Clinical Performance (COC Curves)
-![COC Curves](examples/figures/manuscript_coc_curves_3x3.png)
+![COC Curves](examples/figures/manuscript_coc_curves_1x3.png)
 
 ### Graph Topology Analysis
 ![Topology](examples/figures/manuscript_topology_figure.png)
@@ -150,7 +150,8 @@ If you use this code in your research, please cite:
 @article{fernandezmartin2025spatial,
   title={Spatial Context-Aware Breast Cancer Molecular Subtype Prediction in Whole-Slide Images using Graph Convolutional Networks: Cross-Domain Evaluation},
   author={Fernandez-Martin, Claudio and Kiraz, Umay and Janssen, Emiel A.M. and Naranjo, Valery and Silva-Rodriguez, Julio and Morales, Sandra},
-  journal={Computers in Methods and Programs in Biomedicine},
+  journal={Computer Methods and Programs in Biomedicine},
+  note={Under review},
   year={2025}
 }
 ```
