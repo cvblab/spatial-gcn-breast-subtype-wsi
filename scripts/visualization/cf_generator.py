@@ -1,152 +1,121 @@
-import matplotlib.pyplot as plt
+"""
+Confusion-matrix figure generator.
 
-# --- Repository path configuration (portable) ---
-import sys as _sys, os as _os
-_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
-from _paths import *  # noqa: E402
+Every matrix is computed from the per-patient prediction CSVs in results/ at run
+time, so the figures and the reported tables always derive from the same source.
 
+Outputs six PNGs to examples/figures/cfs/, one per task and architecture.
+"""
+
+import pathlib
+import pandas as pd
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
+import matplotlib.pyplot as plt
+from sklearn.metrics import confusion_matrix
 
-def create_confusion_matrix(cm_data, labels, ax, cmap='Blues'):
-    """
-    Create a compact, clean confusion matrix following supervisor feedback
-    - Much smaller overall size
-    - Larger numbers and fonts
-    - No scientific notation, only integers
-    - Minimal unnecessary elements
-    """
-    
-    # Create the heatmap with clean styling
-    im = ax.imshow(cm_data, interpolation='nearest', cmap=cmap, aspect='equal')
-    
-    # Set tick marks and labels with larger fonts
+# ---------------------------------------------------------------------------
+# Paths — derived from the repository root so the script is portable
+# ---------------------------------------------------------------------------
+import os as _os
+import sys as _sys
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..'))
+from _paths import RESULTS_DIR, REPO_ROOT  # noqa: E402
+
+PRED = pathlib.Path(RESULTS_DIR)
+OUT  = pathlib.Path(REPO_ROOT) / "examples" / "figures" / "cfs"
+
+CONFIGS = [
+    # (label, n_classes, csv_filename, output_png)
+    (
+        "NCA", 2,
+        "BCNB_2class_NCA_predictions.csv",
+        "binary_NCA_10x_BCNB_test_cfsn_best_f1.png",
+    ),
+    (
+        "NCA", 3,
+        "BCNB_3class_NCA_predictions.csv",
+        "ternary_NCA_10x_BCNB_test_cfsn_best_f1.png",
+    ),
+    (
+        "NCA", 4,
+        "BCNB_4class_NCA_predictions.csv",
+        "quaternary_NCA_10x_BCNB_test_cfsn_best_f1.png",
+    ),
+    (
+        "CA", 2,
+        "BCNB_2class_CA_predictions.csv",
+        "binary_CA_10x_BCNB_test_cfsn_best_f1.png",
+    ),
+    (
+        "CA", 3,
+        "BCNB_3class_CA_predictions.csv",
+        "ternary_CA_10x_BCNB_test_cfsn_best_f1.png",
+    ),
+    (
+        "CA", 4,
+        "BCNB_4class_CA_predictions.csv",
+        "quaternary_CA_10x_BCNB_test_cfsn_best_f1.png",
+    ),
+]
+
+LABELS = {
+    2: ["Other", "TNBC"],
+    3: ["Luminals", "HER2+", "TNBC"],
+    4: ["L-A", "L-B", "HER2+", "TNBC"],  # short form for 4×4 tick labels
+}
+
+FIGSIZE = {2: (3, 3), 3: (3.5, 3.5), 4: (4, 4)}
+
+
+def draw_matrix(cm_data: np.ndarray, labels: list, ax: plt.Axes) -> None:
+    """Render one confusion matrix onto ax, matching the committed visual style."""
+    ax.imshow(cm_data, interpolation="nearest", cmap="Blues", aspect="equal")
+
     tick_marks = np.arange(len(labels))
     ax.set_xticks(tick_marks)
     ax.set_yticks(tick_marks)
-    
-    # Smaller, cleaner labels
-    if len(labels) == 4:  # 4-class case - use abbreviated labels
-        short_labels = ['L-A', 'L-B', 'HER2+', 'TNBC']
-        ax.set_xticklabels(short_labels, fontsize=14, fontweight='bold')
-        ax.set_yticklabels(short_labels, fontsize=14, fontweight='bold')
-    else:
-        ax.set_xticklabels(labels, fontsize=14, fontweight='bold')
-        ax.set_yticklabels(labels, fontsize=14, fontweight='bold')
-    
-    # Add LARGE number annotations - this is the key improvement
-    thresh = cm_data.max() / 2.
+    ax.set_xticklabels(labels, fontsize=14, fontweight="bold")
+    ax.set_yticklabels(labels, fontsize=14, fontweight="bold")
+
+    thresh = cm_data.max() / 2.0
     for i in range(cm_data.shape[0]):
         for j in range(cm_data.shape[1]):
-            # Large integer formatting - no scientific notation
-            text = f'{int(cm_data[i, j])}'
             color = "white" if cm_data[i, j] > thresh else "black"
-            ax.text(j, i, text,
-                   ha="center", va="center",
-                   color=color,
-                   fontsize=18, fontweight='bold')  # Much larger font
-    
-    # Remove unnecessary elements for cleaner look
-    ax.set_xticks(tick_marks, minor=False)
-    ax.set_yticks(tick_marks, minor=False)
-    
-    # No colorbar - cleaner appearance
-    
-    return ax
+            ax.text(
+                j, i, str(int(cm_data[i, j])),
+                ha="center", va="center",
+                color=color, fontsize=18, fontweight="bold",
+            )
 
-# Define the confusion matrix data from your Figure 2
-# You'll need to replace these values with your actual data
 
-# NCA Results (Top row in your figure)
-nca_2clf = np.array([[171, 21],    # Adjust these values to match your actual results
-                     [16, 10]])
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
 
-nca_3clf = np.array([[81, 45, 7],   # Adjust these values to match your actual results
-                     [10, 45, 4],
-                     [4, 13, 9]])
+    for model, n_classes, csv_name, png_name in CONFIGS:
+        csv_path = PRED / csv_name
+        df = pd.read_csv(csv_path)
+        cm = confusion_matrix(df["y_true"], df["y_pred"])
 
-nca_4clf = np.array([[26, 25, 10, 4],   # Adjust these values to match your actual results
-                     [20, 28, 15, 5],
-                     [9, 10, 23, 17],
-                     [5, 3, 6, 12]])
+        labels = LABELS[n_classes]
+        fig, ax = plt.subplots(1, 1, figsize=FIGSIZE[n_classes])
+        draw_matrix(cm, labels, ax)
 
-# CA Results (Bottom row in your figure) 
-ca_2clf = np.array([[179, 13],    # Adjust these values to match your actual results
-                    [12, 14]])
+        plt.tight_layout()
+        plt.subplots_adjust(left=0.15, right=0.95, top=0.95, bottom=0.15)
 
-ca_3clf = np.array([[90, 31, 12],   # Adjust these values to match your actual results
-                    [10, 38, 11],
-                    [3, 9, 14]])
+        out_path = OUT / png_name
+        plt.savefig(
+            out_path,
+            dpi=300,
+            bbox_inches="tight",
+            facecolor="white",
+            edgecolor="none",
+            pad_inches=0.1,
+        )
+        plt.close()
+        print(f"Written: {out_path}")
+        print(f"  n={len(df)}  matrix:\n{cm}\n")
 
-ca_4clf = np.array([[36, 14, 13, 2],   # Adjust these values to match your actual results
-                    [14, 32, 17, 5],
-                    [4, 13, 34, 8],
-                    [2, 3, 10, 11]])
 
-# Define labels for each classification task
-labels_2clf = ['Other', 'TNBC']
-labels_3clf = ['Luminals', 'HER2+', 'TNBC']
-labels_4clf = ['Luminal A', 'Luminal B', 'HER2+', 'TNBC']
-
-# Create individual matrices as separate files for LaTeX integration
-data_list = [nca_2clf, nca_3clf, nca_4clf, ca_2clf, ca_3clf, ca_4clf]
-labels_list = [labels_2clf, labels_3clf, labels_4clf, labels_2clf, labels_3clf, labels_4clf]
-filenames = [
-    'OTHERvsTNBC_BB_NCA_10x_BCNB_test_cfsn_matrix_best_f1_train_end.png',
-    'LUMINALSvsHER2vsTNBC_BB_NCA_10x_BCNB_test_cfsn_matrix_best_f1_train_end.png',
-    'LUMINALAvsLAUMINALBvsHER2vsTNBC_BB_NCA_10x_BCNB_test_cfsn_matrix_best_f1_train_end.png',
-    'OTHERvsTNBC_BB_CA_10x_BCNB_test_cfsn_matrix_best_f1_train_end.png',
-    'LUMINALSvsHER2vsTNBC_BB_CA_10x_BCNB_test_cfsn_matrix_best_f1_train_end.png',
-    'LUMINALAvsLAUMINALBvsHER2vsTNBC_BB_CA_10x_BCNB_test_cfsn_matrix_best_f1_train_end.png'
-]
-
-# Create each matrix as individual compact files
-for idx, (data, labels, filename) in enumerate(zip(data_list, labels_list, filenames)):
-    # Determine figure size based on matrix size - much smaller and more compact
-    if len(labels) == 2:
-        figsize = (3, 3)  # Very compact for 2x2
-    elif len(labels) == 3:
-        figsize = (3.5, 3.5)  # Compact for 3x3
-    else:
-        figsize = (4, 4)  # Still compact for 4x4
-    
-    fig, ax = plt.subplots(1, 1, figsize=figsize)
-    create_confusion_matrix(data, labels, ax)
-    
-    # Remove all excess whitespace - very tight
-    plt.tight_layout()
-    plt.subplots_adjust(left=0.15, right=0.95, top=0.95, bottom=0.15)
-    
-    # Save with exact same filename structure you use
-    plt.savefig(f'Figures/cfs/{filename}', dpi=300, bbox_inches='tight', 
-                facecolor='white', edgecolor='none', pad_inches=0.1)
-    plt.close()  # Close to save memory
-    
-    print(f"Created: {filename}")
-
-# Also create the combined version if needed
-fig, axes = plt.subplots(2, 3, figsize=(12, 8))  # Much smaller combined figure
-
-for idx, (data, labels) in enumerate(zip(data_list, labels_list)):
-    row = idx // 3
-    col = idx % 3
-    create_confusion_matrix(data, labels, axes[row, col])
-
-plt.tight_layout()
-plt.subplots_adjust(hspace=0.15, wspace=0.15)
-
-# Save the figure
-plt.savefig('confusion_matrices_improved.pdf', dpi=300, bbox_inches='tight', 
-            facecolor='white', edgecolor='none')
-plt.savefig('confusion_matrices_improved.png', dpi=300, bbox_inches='tight',
-            facecolor='white', edgecolor='none')
-
-plt.show()
-
-print("Confusion matrices created successfully!")
-print("Files saved as: confusion_matrices_improved.pdf and confusion_matrices_improved.png")
-print("\nTo use this script:")
-print("1. Replace the dummy values in nca_2clf, nca_3clf, etc. with your actual confusion matrix data")
-print("2. Adjust colors by changing the 'cmap' parameter if needed")
-print("3. Modify font sizes or layout parameters as required")
-print("4. Run the script to generate publication-ready confusion matrices")
+if __name__ == "__main__":
+    main()
