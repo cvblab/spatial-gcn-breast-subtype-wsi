@@ -8,13 +8,29 @@ The Early Breast Cancer Core-Needle Biopsy (BCNB) dataset is publicly available:
 - **Paper:** [Xu et al., Frontiers in Oncology 2021](https://doi.org/10.3389/fonc.2021.759007)
 - **Download:** Available through the original publication
 
-Place the pre-processed `.pt` graph files in `data/BCNB/`.
+The patient-level splits used for every reported BCNB result are published here:
 
-Expected structure:
+```
+data/BCNB/splits/
+  ├── train_patient_ids.txt   # 630 patients
+  ├── val_patient_ids.txt     # 210 patients
+  └── test_patient_ids.txt    # 218 patients
+```
+
+One BCNB patient identifier per line, 1,058 in total. This is the original 6:2:2 partition
+distributed with the dataset. The three sets are disjoint, and `test_patient_ids.txt` matches the
+`patient_id` column of every prediction file in [`../results/`](../results/) exactly. The test
+partition was held out entirely during hyperparameter and model selection; Monte Carlo
+cross-validation for hyperparameter selection was run over the combined train and validation pool
+(840 patients).
+
+The graph files themselves are not redistributed. Place the pre-processed `.pt` graphs in
+`data/BCNB/graphs/` and the subtype labels in `data/BCNB/ground_truth/`:
+
 ```
 data/BCNB/
-  ├── graphs/          # Pre-computed KNN spatial graphs (.pt files)
-  ├── splits/          # Train/val/test split CSVs
+  ├── graphs/          # Pre-computed k-NN spatial graphs (.pt files)
+  ├── splits/          # Published above
   └── ground_truth/    # Molecular subtype labels
 ```
 
@@ -35,7 +51,7 @@ data/SBC/
 ## Graph Construction
 
 Graphs are constructed from H&E whole-slide images using the WSI2Graph pipeline:
-1. Tissue segmentation and patch extraction at 10x magnification
+1. Tissue segmentation and patch extraction of non-overlapping 512 x 512 patches at 20x magnification
 2. Feature extraction using VGG16 (512-d) or CONCH foundation model (512-d)
 3. KNN graph construction (k=19) based on normalized Euclidean distance of patch coordinates
 

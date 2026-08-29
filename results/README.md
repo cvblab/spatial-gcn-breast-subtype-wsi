@@ -34,8 +34,10 @@ Class index order follows the task: binary `0 = Other, 1 = TNBC`; ternary
 
 ## Provenance
 
-Split: original BCNB partition, 630 train / 210 validation / 218 test. The test partition was held
-out entirely during hyperparameter selection and model selection.
+Split: original BCNB partition, 630 train / 210 validation / 218 test, published as patient-ID lists
+in [`../data/BCNB/splits/`](../data/BCNB/splits/). The `patient_id` column of every file here matches
+`test_patient_ids.txt` exactly. The test partition was held out entirely during hyperparameter
+selection and model selection.
 
 Checkpoint selection: best validation weighted F1. The corresponding weights are in
 [`../weights/`](../weights/), with per-task hyperparameters listed in
