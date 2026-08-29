@@ -51,7 +51,7 @@ data/SBC/
 ## Graph Construction
 
 Graphs are constructed from H&E whole-slide images using the WSI2Graph pipeline:
-1. Tissue segmentation and patch extraction of non-overlapping 512 x 512 patches at 20x magnification
+1. Tissue segmentation and extraction of non-overlapping 512 x 512 patches at 10x magnification for BCNB and 20x for SBC, in each case half the magnification at which the slides were scanned
 2. Feature extraction using VGG16 (512-d) or CONCH foundation model (512-d)
 3. KNN graph construction (k=19) based on normalized Euclidean distance of patch coordinates
 
