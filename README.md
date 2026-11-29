@@ -17,6 +17,10 @@ This repository provides the code for systematically comparing context-aware (gr
 - **Quantitative interpretability**: attention concentration (Gini), tissue composition enrichment, and spatial coverage (convex hull)
 - **Clinical metrics**: per-class sensitivity for TNBC/HER2(+) and Confidence Operating Characteristic (COC) curves
 
+![Overview of the framework](examples/figures/fig1_framework.png)
+
+*Figure 1 of the paper. Both branches share the same feature extractor and classifier and differ only in how patch features are aggregated.*
+
 ## Repository Structure
 
 ```
