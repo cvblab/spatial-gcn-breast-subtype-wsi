@@ -6,7 +6,7 @@ Official code repository for:
 >
 > Claudio Fernandez-Martin, Umay Kiraz, Emiel A.M. Janssen, Valery Naranjo, Julio Silva-Rodriguez\*, Sandra Morales\*
 >
-> Under review at *Computer Methods and Programs in Biomedicine*
+> Published open access in *Computer Methods and Programs in Biomedicine* 288 (2027) 109696, [doi:10.1016/j.cmpb.2026.109696](https://doi.org/10.1016/j.cmpb.2026.109696)
 
 ## Overview
 
@@ -206,12 +206,14 @@ All three patients and all four views per patient are in
 If you use this code in your research, please cite:
 
 ```bibtex
-@article{fernandezmartin2025spatial,
+@article{fernandezmartin2027spatial,
   title={Spatial Context-Aware Breast Cancer Molecular Subtype Prediction in Whole-Slide Images using Graph Convolutional Networks: Cross-Domain Evaluation},
-  author={Fernandez-Martin, Claudio and Kiraz, Umay and Janssen, Emiel A.M. and Naranjo, Valery and Silva-Rodriguez, Julio and Morales, Sandra},
+  author={Fern{\'a}ndez-Mart{\'i}n, Claudio and Kiraz, Umay and Janssen, Emiel A.M. and Naranjo, Valery and Silva-Rodriguez, Julio and Morales, Sandra},
   journal={Computer Methods and Programs in Biomedicine},
-  note={Under review},
-  year={2025}
+  volume={288},
+  pages={109696},
+  year={2027},
+  doi={10.1016/j.cmpb.2026.109696}
 }
 ```
 
